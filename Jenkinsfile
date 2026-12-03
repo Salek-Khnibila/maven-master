@@ -62,26 +62,26 @@ pipeline {
         }
     }
 }
-        stage('SonarCloud Analysis') {
-            steps {
-                withCredentials([
-                    string(
-                        credentialsId: 'sonarcloud-token',
-                        variable: 'SONAR_TOKEN'
-                    )
-                ]) {
-                    withSonarQubeEnv('SonarCloud') {
-                        bat '''
-                            mvn sonar:sonar ^
-                            -Dsonar.projectKey=Salek-Khnibila_maven-master ^
-                            -Dsonar.organization=salek-khnibila ^
-                            -Dsonar.host.url=https://sonarcloud.io ^
-                            -Dsonar.token=%SONAR_TOKEN%
-                        '''
-                    }
-                }
+    stage('SonarCloud Analysis') {
+    steps {
+        withCredentials([
+            string(
+                credentialsId: 'sonarcloud-token',
+                variable: 'SONAR_TOKEN'
+            )
+        ]) {
+            withSonarQubeEnv('SonarCloud') {
+                bat '''
+                    mvn %MAVEN_CLI_OPTS% org.sonarsource.scanner.maven:sonar-maven-plugin:sonar ^
+                    -Dsonar.projectKey=Salek-Khnibila_maven-master ^
+                    -Dsonar.organization=salek-khnibila ^
+                    -Dsonar.host.url=https://sonarcloud.io ^
+                    -Dsonar.token=%SONAR_TOKEN%
+                '''
             }
         }
+    }
+}
         // stage('Package') {
         //     steps {
         //         bat 'mvn -B package -DskipTests'
