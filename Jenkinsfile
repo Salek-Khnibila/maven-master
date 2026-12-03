@@ -11,7 +11,8 @@ pipeline {
     environment {
         // Equivalent de MAVEN_OPTS + cache du GitLab CI
         MAVEN_OPTS = '-Dmaven.repo.local=.m2/repository -Xmx512m'
-
+        MAVEN_CLI_OPTS = '--batch-mode --errors --fail-at-end'
+        
         TOMCAT_URL = 'http://127.0.0.1:8081'
         APP_PATH   = '/tp-maven'
 
@@ -31,31 +32,62 @@ pipeline {
             }
         }
 
-        stage('Build - compile') {
-            steps {
-                bat 'mvn -B compile'
-            }
-        }
+        // stage('Build - compile') {
+        //     steps {
+        //         bat 'mvn -B compile'
+        //     }
+        // }
 
-        stage('Test') {
+        // stage('Test') {
+        //     steps {
+        //         bat 'mvn -B test'
+        //     }
+        //     post {
+        //         // Equivalent du rapport JUnit de GitLab
+        //         always {
+        //             junit testResults: 'target/surefire-reports/*.xml',
+        //                   allowEmptyResults: true
+        //         }
+        //     }
+        // }
+
+        stage('Verify') {
+    steps {
+        bat 'mvn %MAVEN_CLI_OPTS% verify'
+    }
+    post {
+        always {
+            junit testResults: 'target/surefire-reports/*.xml',
+                  allowEmptyResults: true
+        }
+    }
+}
+        stage('SonarCloud Analysis') {
             steps {
-                bat 'mvn -B test'
-            }
-            post {
-                // Equivalent du rapport JUnit de GitLab
-                always {
-                    junit testResults: 'target/surefire-reports/*.xml',
-                          allowEmptyResults: true
+                withCredentials([
+                    string(
+                        credentialsId: 'sonarcloud-token',
+                        variable: 'SONAR_TOKEN'
+                    )
+                ]) {
+                    withSonarQubeEnv('SonarCloud') {
+                        bat '''
+                            mvn sonar:sonar ^
+                            -Dsonar.projectKey=Salek-Khnibila_maven-master ^
+                            -Dsonar.organization=salek-khnibila ^
+                            -Dsonar.host.url=https://sonarcloud.io ^
+                            -Dsonar.token=%SONAR_TOKEN%
+                        '''
+                    }
                 }
             }
         }
-
-        stage('Package') {
-            steps {
-                bat 'mvn -B package -DskipTests'
-                archiveArtifacts artifacts: 'target/*.war', fingerprint: true
-            }
-        }
+        // stage('Package') {
+        //     steps {
+        //         bat 'mvn -B package -DskipTests'
+        //         archiveArtifacts artifacts: 'target/*.war', fingerprint: true
+        //     }
+        // }
 
         stage('Install') {
             steps {
