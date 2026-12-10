@@ -85,18 +85,18 @@ pipeline {
 //     }
 // }
 
-        stage('Snyk Security Scan') {
-            steps {
-                withCredentials([
-                    string(
-                        credentialsId: 'snyk-token',
-                        variable: 'SNYK_TOKEN'
-                    )
-                ]) {
-                    bat 'snyk test --severity-threshold=high'
-                }
-            }
+       stage('Snyk Security Scan') {
+    steps {
+        withCredentials([
+            string(
+                credentialsId: 'snyk-token',
+                variable: 'SNYK_TOKEN'
+            )
+        ]) {
+            bat 'snyk test --severity-threshold=high'
         }
+    }
+}
         // stage('Package') {
         //     steps {
         //         bat 'mvn -B package -DskipTests'
