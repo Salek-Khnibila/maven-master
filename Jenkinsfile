@@ -80,7 +80,7 @@ pipeline {
                     -Dsonar.qualitygate.timeout=300 ^
                     -Dsonar.token=%SONAR_TOKEN%
                 '''
-            }
+            
         }
     }
 }
