@@ -70,12 +70,14 @@ pipeline {
                 variable: 'SONAR_TOKEN'
             )
         ]) {
-            withSonarQubeEnv('SonarCloud') {
+            
                 bat '''
                     mvn %MAVEN_CLI_OPTS% org.sonarsource.scanner.maven:sonar-maven-plugin:sonar ^
                     -Dsonar.projectKey=Salek-Khnibila_maven-master ^
                     -Dsonar.organization=salek-khnibila ^
                     -Dsonar.host.url=https://sonarcloud.io ^
+                    -Dsonar.qualitygate.wait=true ^
+                    -Dsonar.qualitygate.timeout=300 ^
                     -Dsonar.token=%SONAR_TOKEN%
                 '''
             }
