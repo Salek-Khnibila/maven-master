@@ -20,14 +20,4 @@ public class DemoApplication {
 		SpringApplication.run(DemoApplication.class, args);
 	}
 
-	public static void methodeMauvaise() {
-        int inutilisee = 42;
-        String autre = "jamais utilisée";
-        String password = "admin123";   // mot de passe en dur
-        try {
-            Integer.parseInt("abc");
-        } catch (Exception e) {
-            // catch vide
-        }
-    }
 }
