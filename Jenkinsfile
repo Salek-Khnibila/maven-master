@@ -62,28 +62,41 @@ pipeline {
         }
     }
 }
-    stage('SonarCloud Analysis') {
-    steps {
-        withCredentials([
-            string(
-                credentialsId: 'sonarcloud-token',
-                variable: 'SONAR_TOKEN'
-            )
-        ]) {
+//     stage('SonarCloud Analysis') {
+//     steps {
+//         withCredentials([
+//             string(
+//                 credentialsId: 'sonarcloud-token',
+//                 variable: 'SONAR_TOKEN'
+//             )
+//         ]) {
             
-                bat '''
-                    mvn %MAVEN_CLI_OPTS% org.sonarsource.scanner.maven:sonar-maven-plugin:sonar ^
-                    -Dsonar.projectKey=Salek-Khnibila_maven-master ^
-                    -Dsonar.organization=salek-khnibila ^
-                    -Dsonar.host.url=https://sonarcloud.io ^
-                    -Dsonar.qualitygate.wait=true ^
-                    -Dsonar.qualitygate.timeout=300 ^
-                    -Dsonar.token=%SONAR_TOKEN%
-                '''
+//                 bat '''
+//                     mvn %MAVEN_CLI_OPTS% org.sonarsource.scanner.maven:sonar-maven-plugin:sonar ^
+//                     -Dsonar.projectKey=Salek-Khnibila_maven-master ^
+//                     -Dsonar.organization=salek-khnibila ^
+//                     -Dsonar.host.url=https://sonarcloud.io ^
+//                     -Dsonar.qualitygate.wait=true ^
+//                     -Dsonar.qualitygate.timeout=300 ^
+//                     -Dsonar.token=%SONAR_TOKEN%
+//                 '''
             
+//         }
+//     }
+// }
+
+        stage('Snyk Security Scan') {
+            steps {
+                withCredentials([
+                    string(
+                        credentialsId: 'snyk-token',
+                        variable: 'SNYK_TOKEN'
+                    )
+                ]) {
+                    bat 'snyk test --severity-threshold=high'
+                }
+            }
         }
-    }
-}
         // stage('Package') {
         //     steps {
         //         bat 'mvn -B package -DskipTests'
