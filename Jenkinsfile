@@ -85,7 +85,8 @@ pipeline {
 //     }
 // }
 
-       stage('Snyk Security Scan') {
+       
+stage('Snyk Security Scan') {
     steps {
         withCredentials([
             string(
@@ -93,10 +94,25 @@ pipeline {
                 variable: 'SNYK_TOKEN'
             )
         ]) {
-            bat 'snyk test --severity-threshold=high'
+            script {
+                // 1. Analyze Maven dependencies
+                def scanStatus = bat(
+                    returnStatus: true,
+                    script: 'snyk test --severity-threshold=high'
+                )
+
+                // 2. Upload dependency snapshot to Snyk Web
+                bat 'snyk monitor --project-name=tp-maven'
+
+                // 3. Fail the pipeline if vulnerabilities were found
+                if (scanStatus != 0) {
+                    error('Snyk detected high or critical vulnerabilities!')
+                }
+            }
         }
     }
 }
+
         // stage('Package') {
         //     steps {
         //         bat 'mvn -B package -DskipTests'
